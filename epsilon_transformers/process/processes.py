@@ -101,6 +101,36 @@ class GoldenMean(Process):
         T[1,0,1] = 0.5  # From state 0, emit 1, go to state 1
         T[0,1,0] = 1.0  # From state 1, emit 0, go to state 0 
         return T, state_names
+
+class RandomWalk(Process):
+    def __init__(self, num_states=5, transition_prob=0.5):
+        self.name = "random_walk"
+        self.num_states = num_states
+        self.transition_prob = transition_prob
+        super().__init__()
+
+    def _create_hmm(self):
+        T = np.zeros((2, self.num_states, self.num_states))
+        state_names = {str(i): i for i in range(self.num_states)}
+        
+        # Random walk: can move left or right with equal probability
+        # Emit 0 for left move, 1 for right move
+        for i in range(self.num_states):
+            # Left move (emit 0)
+            if i > 0:
+                T[0, i, i-1] = self.transition_prob
+            else:
+                # At left boundary, stay in place
+                T[0, i, i] = self.transition_prob
+            
+            # Right move (emit 1)
+            if i < self.num_states - 1:
+                T[1, i, i+1] = 1 - self.transition_prob
+            else:
+                # At right boundary, stay in place
+                T[1, i, i] = 1 - self.transition_prob
+        
+        return T, state_names
  
 class TransitionMatrixProcess(Process):
     def __init__(self, transition_matrix: np.ndarray):
