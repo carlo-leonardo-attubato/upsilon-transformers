@@ -134,6 +134,7 @@ class RandomWalk(Process):
  
 class TransitionMatrixProcess(Process):
     def __init__(self, transition_matrix: np.ndarray):
+        self.name = "transition_matrix"
         self.transition_matrix = transition_matrix
         super().__init__()
 

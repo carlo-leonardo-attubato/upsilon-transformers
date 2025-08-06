@@ -44,9 +44,8 @@ def create_animation():
         next_node = np.random.choice(n, p=T_current.sum(axis=0))
         micro_positions.append(next_node)
         
-        # Emit binary symbol based on the transition
-        # We'll use a simple rule: even nodes emit 0, odd nodes emit 1
-        emission = next_node % 2
+        # Emit symbol (in Fernando's process, the emission is the next state)
+        emission = next_node
         micro_symbols.append(emission)
         current_node = next_node
     
@@ -55,10 +54,10 @@ def create_animation():
     macro_positions = [dic_comm[community] for community in meso_positions]
     
     # Create symbol sequences for meso and macro levels
-    # For meso: community index mod 2
-    meso_symbols = [dic_node[node] % 2 for node in micro_positions[1:]]  # Skip initial position
-    # For macro: size index mod 2  
-    macro_symbols = [dic_comm[dic_node[node]] % 2 for node in micro_positions[1:]]  # Skip initial position
+    # For meso: map micro symbols (node indices) to community indices
+    meso_symbols = [dic_node[symbol] for symbol in micro_symbols]
+    # For macro: map meso symbols (community indices) to size indices  
+    macro_symbols = [dic_comm[symbol] for symbol in meso_symbols]
     
     # Create figure with 7 subplots (3 networks + 1 symbol stream + 3 state streams)
     fig, axes = plt.subplots(7, 1, figsize=(12, 18))
